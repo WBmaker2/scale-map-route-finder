@@ -1,0 +1,7 @@
+node_modules
+dist
+.worktrees
+.superpowers
+.bkit
+.DS_Store
+*.local

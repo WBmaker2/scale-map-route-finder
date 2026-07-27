@@ -1,0 +1,42 @@
+import type { RouteCase } from '../../types/routeCase';
+import { scaleToMetersPerCm } from '../../utils/scaleCalculation';
+import MapCanvas from './MapCanvas';
+import ModelRuler from './ModelRuler';
+
+export default function ScaleGuide({
+  mission,
+  onConfirm,
+}: {
+  mission: RouteCase;
+  onConfirm: () => void;
+}) {
+  const metersPerCm = scaleToMetersPerCm(mission.scale);
+
+  return (
+    <div className="app panel">
+      <h2>축척 확인</h2>
+      <MapCanvas mission={mission} />
+      <div className="how-to">
+        <p>
+          <strong>축척 약속</strong>
+        </p>
+        <p className="scale-chip">{mission.scale.label}</p>
+        <p>
+          숫자 축척: 1 :{' '}
+          {mission.scale.ratioDenominator?.toLocaleString() ?? '—'}
+        </p>
+        <p>
+          지도에서 1cm는 실제로 <strong>{metersPerCm}m</strong>예요.
+        </p>
+        <p>예시 모형 자(3cm):</p>
+        <ModelRuler lengthCm={3} />
+        <p className="calc-hint">
+          예: 3cm × {metersPerCm}m = {3 * metersPerCm}m
+        </p>
+      </div>
+      <button type="button" onClick={onConfirm}>
+        확인했어요
+      </button>
+    </div>
+  );
+}
