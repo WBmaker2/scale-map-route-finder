@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { RouteCase } from '../../types/routeCase';
-import { mapToRealDistanceM, scaleMatchEqual } from '../../utils/routeEvaluation';
+import { mapToRealDistanceM } from '../../utils/routeEvaluation';
 import { feedbackMessages } from '../../data/feedbackRules';
 import { missions } from '../../data/mapCases';
 import {
@@ -9,6 +9,7 @@ import {
   studentRouteTimeMinutes,
 } from '../../utils/studentAnswers';
 import { markMissionComplete } from '../../utils/missionProgress';
+import { isMissionSuccess } from '../../utils/missionSuccess';
 import ReasonBuilder from './ReasonBuilder';
 
 type Persona = 'delivery' | 'child';
@@ -38,23 +39,42 @@ export default function ResultCard({
   const [reasonDelivery, setReasonDelivery] = useState('');
   const [reasonChild, setReasonChild] = useState('');
 
+  const accepted =
+    trainingComplete ||
+    (mission
+      ? isMissionSuccess(mission, selectedRoute, selectedByGoal)
+      : false);
+
+  const completedId = trainingComplete
+    ? 'mission-0'
+    : accepted && mission
+      ? mission.id
+      : null;
+
   useEffect(() => {
-    const id = trainingComplete ? 'mission-0' : mission?.id;
-    if (!id) return;
-    markMissionComplete(id);
-    onComplete?.(id);
-    // onComplete는 렌더마다 바뀔 수 있어 id만 의존
+    if (!completedId) return;
+    markMissionComplete(completedId);
+    onComplete?.(completedId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingComplete, mission?.id]);
+  }, [completedId]);
 
   if (trainingComplete || !mission) {
     const next = nextMissionId('mission-0');
     const nextTitle = missions.find((m) => m.id === next)?.title;
     return (
       <div className="app panel">
+        <div className="complete-stamp" role="status">
+          <span className="complete-stamp-check" aria-hidden>
+            ✓
+          </span>
+          <span>미션 0 완료</span>
+        </div>
         <h2>결과 카드</h2>
         <p className="success">축척 자 훈련을 완료했어요!</p>
         <p>잘한 점: 모형 자 칸을 세고 축척을 곱해 실제 거리를 구했어요.</p>
+        <p className="notice">
+          홈 화면 미션 카드에 <strong>완료</strong> 표시가 남아요.
+        </p>
         <p className="notice">{feedbackMessages.success}</p>
         {next && onNextMission && (
           <button type="button" onClick={() => onNextMission(next)}>
@@ -68,25 +88,12 @@ export default function ResultCard({
     );
   }
 
-  const accepted =
-    mission.missionType === 'dual-persona'
-      ? (mission.acceptedRouteIdsByGoal.delivery?.includes(
-          selectedByGoal.delivery ?? '',
-        ) &&
-          mission.acceptedRouteIdsByGoal.child?.includes(
-            selectedByGoal.child ?? '',
-          ))
-      : mission.missionType === 'dual-scale'
-        ? mission.segments.every((s) => scaleMatchEqual(mission, s.id))
-        : (mission.acceptedRouteIdsByGoal[mission.goalId]?.includes(
-            selectedRoute ?? '',
-          ) ?? false);
-
   const routeLabel = (id: string | null | undefined) =>
     mission.routes.find((r) => r.id === id)?.label ?? '—';
 
   const next = nextMissionId(mission.id);
   const nextTitle = missions.find((m) => m.id === next)?.title;
+  const missionNum = mission.id.replace('mission-', '');
 
   const summaryBits: string[] = [];
   if (mission.missionType === 'dual-persona') {
@@ -128,11 +135,24 @@ export default function ResultCard({
           처음으로
         </button>
       </div>
+      {accepted && (
+        <div className="complete-stamp" role="status">
+          <span className="complete-stamp-check" aria-hidden>
+            ✓
+          </span>
+          <span>미션 {missionNum} 완료</span>
+        </div>
+      )}
       <p className={accepted ? 'success' : 'feedback'}>
         {accepted
           ? '목적에 맞는 경로를 선택했어요!'
           : '다시 거리와 조건을 비교해 보세요.'}
       </p>
+      {accepted && (
+        <p className="notice">
+          홈 화면에서 이 미션에 <strong>완료</strong> 표시가 나타나요.
+        </p>
+      )}
       <ul className="result-summary">
         {summaryBits.map((line) => (
           <li key={line}>{line}</li>
@@ -165,6 +185,11 @@ export default function ResultCard({
         {accepted && next && onNextMission && (
           <button type="button" onClick={() => onNextMission(next)}>
             다음 미션: {nextTitle}
+          </button>
+        )}
+        {!accepted && (
+          <button type="button" className="btn-secondary" onClick={onHome}>
+            홈에서 다시 도전
           </button>
         )}
         <button type="button" className="btn-secondary" onClick={copyText}>

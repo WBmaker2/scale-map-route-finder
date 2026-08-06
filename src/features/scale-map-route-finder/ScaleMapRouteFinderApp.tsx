@@ -174,39 +174,68 @@ export default function ScaleMapRouteFinderApp() {
         </header>
 
         <section className="mission-list" aria-label="미션 목록">
+          <p className="progress-bar-label" role="status">
+            미션 진행{' '}
+            <strong>
+              {completed.length}/{1 + missions.length}
+            </strong>{' '}
+            완료
+          </p>
+          <div
+            className="progress-track"
+            aria-hidden
+          >
+            <div
+              className="progress-fill"
+              style={{
+                width: `${(completed.length / (1 + missions.length)) * 100}%`,
+              }}
+            />
+          </div>
           <button
             type="button"
             className={`mission-card${completed.includes('mission-0') ? ' done' : ''}`}
             onClick={startTraining}
+            aria-label={
+              completed.includes('mission-0')
+                ? '미션 0 축척 자 훈련, 완료됨'
+                : '미션 0 축척 자 훈련'
+            }
           >
             <span className="mission-icon" aria-hidden>
-              {MISSION_ICONS['mission-0']}
+              {completed.includes('mission-0') ? '✓' : MISSION_ICONS['mission-0']}
             </span>
             <span className="mission-num">미션 0</span>
             {completed.includes('mission-0') && (
-              <span className="done-badge">완료</span>
+              <span className="done-badge">✓ 완료</span>
             )}
             <h2>축척 자 훈련</h2>
             <p>1cm = 100m로 지도 길이를 실제 거리로 바꿔 보세요.</p>
           </button>
-          {missions.map((m, i) => (
-            <button
-              key={m.id}
-              type="button"
-              className={`mission-card${completed.includes(m.id) ? ' done' : ''}`}
-              onClick={() => startMission(m.id)}
-            >
-              <span className="mission-icon" aria-hidden>
-                {MISSION_ICONS[m.id] ?? '⭐'}
-              </span>
-              <span className="mission-num">미션 {i + 1}</span>
-              {completed.includes(m.id) && (
-                <span className="done-badge">완료</span>
-              )}
-              <h2>{m.title}</h2>
-              <p>{m.description}</p>
-            </button>
-          ))}
+          {missions.map((m, i) => {
+            const done = completed.includes(m.id);
+            return (
+              <button
+                key={m.id}
+                type="button"
+                className={`mission-card${done ? ' done' : ''}`}
+                onClick={() => startMission(m.id)}
+                aria-label={
+                  done
+                    ? `미션 ${i + 1} ${m.title}, 완료됨`
+                    : `미션 ${i + 1} ${m.title}`
+                }
+              >
+                <span className="mission-icon" aria-hidden>
+                  {done ? '✓' : (MISSION_ICONS[m.id] ?? '⭐')}
+                </span>
+                <span className="mission-num">미션 {i + 1}</span>
+                {done && <span className="done-badge">✓ 완료</span>}
+                <h2>{m.title}</h2>
+                <p>{m.description}</p>
+              </button>
+            );
+          })}
         </section>
 
         <footer className="app-footer">
