@@ -1,15 +1,21 @@
 type ModelRulerProps = {
   lengthCm: number;
-  /** aria / 낭독용 */
   label?: string;
+  /** false면 칸만 보이고 '지도 길이 Ncm' 문구는 숨김(도전 모드) */
+  revealLength?: boolean;
 };
 
-/** 모형 눈금칸: 1칸 = 지도 1cm. 화면 확대와 무관하게 칸 수가 길이를 뜻함 */
-export default function ModelRuler({ lengthCm, label }: ModelRulerProps) {
+export default function ModelRuler({
+  lengthCm,
+  label,
+  revealLength = true,
+}: ModelRulerProps) {
   const cells = Math.max(1, Math.round(lengthCm));
   const aria =
     label ??
-    `모형 자, ${cells}칸, 지도에서 ${cells}센티미터`;
+    (revealLength
+      ? `모형 자, ${cells}칸, 지도에서 ${cells}센티미터`
+      : `모형 자, ${cells}칸. 칸을 세어 보세요`);
 
   return (
     <div className="model-ruler" role="img" aria-label={aria}>
@@ -25,7 +31,13 @@ export default function ModelRuler({ lengthCm, label }: ModelRulerProps) {
         ))}
       </div>
       <p className="model-ruler-caption">
-        칸을 세어 보세요 → 지도 길이 <strong>{cells}cm</strong>
+        {revealLength ? (
+          <>
+            칸을 세어 보세요 → 지도 길이 <strong>{cells}cm</strong>
+          </>
+        ) : (
+          <>칸 수를 세어 지도 길이(cm)를 스스로 확인해요.</>
+        )}
       </p>
     </div>
   );

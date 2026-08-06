@@ -5,18 +5,27 @@ import {
   mapToRealDistanceM,
   scaleToMetersPerCm,
 } from '../../utils/scaleCalculation';
+import { measurableSegmentIds } from '../../utils/studentAnswers';
+import { stepwiseWrongFeedback } from '../../utils/wrongFeedback';
+import DistanceInput from './DistanceInput';
 import MapCanvas from './MapCanvas';
 import ModelRuler from './ModelRuler';
+
+export type HintMode = 'guide' | 'challenge';
 
 type SegmentMeasurePanelProps = {
   mission: RouteCase;
   title: string;
   answers: Record<string, number>;
-  onAnswerChange: (segmentId: string, value: number) => void;
+  onAnswerChange: (segmentId: string, value: number | null) => void;
   useAlternateScale?: boolean;
   highlightRouteId?: string | null;
   nextLabel: string;
   onNext: () => void;
+  onHome: () => void;
+  goalReminder?: string;
+  hintMode: HintMode;
+  onHintModeChange: (mode: HintMode) => void;
 };
 
 export default function SegmentMeasurePanel({
@@ -28,11 +37,17 @@ export default function SegmentMeasurePanel({
   highlightRouteId,
   nextLabel,
   onNext,
+  onHome,
+  goalReminder,
+  hintMode,
+  onHintModeChange,
 }: SegmentMeasurePanelProps) {
   const scale = useAlternateScale ? mission.alternateScale! : mission.scale;
   const metersPerCm = scaleToMetersPerCm(scale);
-  const segIds = [...new Set(mission.segments.map((s) => s.id))];
+  const segIds = measurableSegmentIds(mission);
   const [index, setIndex] = useState(0);
+  const [attempts, setAttempts] = useState<Record<string, number>>({});
+  const safeIndex = Math.min(index, Math.max(0, segIds.length - 1));
 
   const expectedFor = (sid: string) => {
     const seg = mission.segments.find((s) => s.id === sid)!;
@@ -58,77 +73,139 @@ export default function SegmentMeasurePanel({
   const allOk = segIds.every(
     (sid) => Number(answers[sid]) === expectedFor(sid).realM,
   );
-  const sid = segIds[index];
+  const sid = segIds[safeIndex];
   const { mapCm, realM, seg } = expectedFor(sid);
-  const input = answers[sid] ?? '';
-  const ok = Number(input) === realM;
+  const hasAnswer = Object.prototype.hasOwnProperty.call(answers, sid);
+  const input = hasAnswer ? answers[sid] : '';
+  const ok = hasAnswer && Number(input) === realM;
+  const guide = hintMode === 'guide';
+  const wrongCount = attempts[sid] ?? 0;
+
+  const handleDistance = (v: number | null) => {
+    onAnswerChange(sid, v);
+    if (v != null && !Number.isNaN(v) && v !== realM) {
+      setAttempts((a) => ({ ...a, [sid]: (a[sid] ?? 0) + 1 }));
+    }
+  };
 
   return (
     <div className="app panel">
-      <h2>{title}</h2>
-      <div className="how-to">
-        <p>
-          <strong>하는 방법</strong>
-        </p>
-        <ol>
-          <li>모형 자의 칸을 세어 지도 길이(cm)를 확인해요.</li>
-          <li>
-            축척을 곱해요: 지도 cm × {metersPerCm}m = 실제 거리(m)
-          </li>
-          <li>아래 칸에 실제 거리(m)를 입력해요.</li>
-        </ol>
-        <p className="scale-chip">{scale.label}</p>
+      <div className="panel-top">
+        <div>
+          <p className="mission-chip">
+            미션 {mission.id.replace('mission-', '')} · 측정 {safeIndex + 1}/
+            {segIds.length}
+          </p>
+          <h2>{title}</h2>
+        </div>
+        <button type="button" className="btn-secondary" onClick={onHome}>
+          처음으로
+        </button>
       </div>
-      <MapCanvas mission={mission} highlightRouteId={highlightRouteId} />
-
-      <div className="segment-row">
-        <p className="segment-label">
-          구간 {index + 1}/{segIds.length}: {nodeLabel(seg.from)} →{' '}
-          {nodeLabel(seg.to)}
-        </p>
-        <ModelRuler
-          lengthCm={mapCm}
-          label={`${nodeLabel(seg.from)}에서 ${nodeLabel(seg.to)}까지, 지도 ${mapCm}센티미터`}
-        />
-        <p className="calc-hint">
-          계산식: {mapCm}cm × {metersPerCm}m = ? m
-        </p>
-        <label>
-          실제 거리(m)
-          <input
-            type="number"
-            value={input}
-            onChange={(e) => onAnswerChange(sid, Number(e.target.value))}
-            aria-label={`${nodeLabel(seg.from)}에서 ${nodeLabel(seg.to)}, 실제 거리 미터`}
-          />
-        </label>
-        {input !== '' && !ok && (
-          <p className="feedback">축척과 단위를 다시 확인해 보세요.</p>
-        )}
-        {ok && <p className="success">맞아요! 실제 거리는 {realM}m예요.</p>}
-      </div>
-
-      <div className="step-nav">
+      {goalReminder && <p className="goal-banner">{goalReminder}</p>}
+      <div className="hint-toggle" role="group" aria-label="힌트 모드">
         <button
           type="button"
-          disabled={index === 0}
-          onClick={() => setIndex((i) => i - 1)}
+          className={guide ? 'tab active' : 'tab'}
+          onClick={() => onHintModeChange('guide')}
         >
-          이전 구간
+          안내 모드
         </button>
-        {index < segIds.length - 1 ? (
-          <button
-            type="button"
-            disabled={!ok}
-            onClick={() => setIndex((i) => i + 1)}
-          >
-            다음 구간
-          </button>
-        ) : (
-          <button type="button" disabled={!allOk} onClick={onNext}>
-            {nextLabel}
-          </button>
-        )}
+        <button
+          type="button"
+          className={!guide ? 'tab active' : 'tab'}
+          onClick={() => onHintModeChange('challenge')}
+        >
+          도전 모드
+        </button>
+      </div>
+      <div className="split-layout">
+        <div className="split-map">
+          <MapCanvas
+            mission={mission}
+            highlightRouteId={highlightRouteId}
+            activeSegmentId={sid}
+          />
+        </div>
+        <div className="split-controls">
+          <div className="how-to">
+            <p>
+              <strong>하는 방법</strong>
+            </p>
+            <ol>
+              <li>파란 강조 길을 모형 자로 재요.</li>
+              <li>축척을 곱해 실제 거리(m)를 구해요.</li>
+              <li>아래 칸에 입력해요.</li>
+            </ol>
+            <p className="scale-chip">{scale.label}</p>
+            {!guide && (
+              <p className="notice">도전: 계산식 힌트 없이 스스로 곱해 보세요.</p>
+            )}
+          </div>
+
+          <div className="segment-row">
+            <p className="segment-label">
+              {nodeLabel(seg.from)} → {nodeLabel(seg.to)}
+            </p>
+            <ModelRuler
+              lengthCm={mapCm}
+              revealLength={guide}
+              label={`${nodeLabel(seg.from)}에서 ${nodeLabel(seg.to)}까지 모형 자`}
+            />
+            {guide && (
+              <p className="calc-hint">
+                계산식: {mapCm}cm × {metersPerCm}m = ? m
+              </p>
+            )}
+            {!guide && (
+              <p className="calc-hint muted-hint">
+                힌트: 칸 수 × {metersPerCm} = 실제 거리(m)
+              </p>
+            )}
+            <DistanceInput
+              id={`seg-${sid}`}
+              label="실제 거리(m)"
+              value={input === '' || Number.isNaN(Number(input)) ? '' : Number(input)}
+              onChange={(v) => handleDistance(Number.isNaN(v) ? null : v)}
+              aria-label={`${nodeLabel(seg.from)}에서 ${nodeLabel(seg.to)}, 실제 거리 미터`}
+            />
+            {hasAnswer && !ok && (
+              <p className="feedback">
+                {stepwiseWrongFeedback(
+                  wrongCount,
+                  metersPerCm,
+                  mapCm,
+                  guide || wrongCount >= 3,
+                )}
+              </p>
+            )}
+            {ok && <p className="success">맞아요! 실제 거리는 {realM}m예요.</p>}
+          </div>
+
+          <div className="step-nav">
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={safeIndex === 0}
+              onClick={() => setIndex((i) => Math.max(0, i - 1))}
+            >
+              이전 구간
+            </button>
+            {safeIndex < segIds.length - 1 ? (
+              <button
+                type="button"
+                disabled={!ok}
+                onClick={() => setIndex((i) => i + 1)}
+              >
+                다음 구간
+              </button>
+            ) : (
+              <button type="button" disabled={!allOk} onClick={onNext}>
+                {nextLabel}
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

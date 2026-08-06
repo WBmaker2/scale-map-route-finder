@@ -6,15 +6,22 @@ import ModelRuler from './ModelRuler';
 export default function ScaleGuide({
   mission,
   onConfirm,
+  onHome,
 }: {
   mission: RouteCase;
   onConfirm: () => void;
+  onHome: () => void;
 }) {
   const metersPerCm = scaleToMetersPerCm(mission.scale);
 
   return (
     <div className="app panel">
-      <h2>축척 확인</h2>
+      <div className="panel-top">
+        <h2>축척 확인</h2>
+        <button type="button" className="btn-secondary" onClick={onHome}>
+          처음으로
+        </button>
+      </div>
       <MapCanvas mission={mission} />
       <div className="how-to">
         <p>

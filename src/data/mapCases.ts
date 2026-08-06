@@ -15,14 +15,11 @@ export const missions: RouteCase[] = [
     segments: [
       { id: 's1', from: 'home', to: 'park', mapLengthCm: 3, surface: 'road', speedMPerMin: 80, safetyTags: ['sidewalk'] },
       { id: 's2', from: 'park', to: 'school', mapLengthCm: 2, surface: 'road', speedMPerMin: 80, safetyTags: ['sidewalk'] },
-      { id: 's3', from: 'home', to: 'school', mapLengthCm: 5, surface: 'road', speedMPerMin: 80, safetyTags: ['sidewalk'] },
-      { id: 's4', from: 'home', to: 'park', mapLengthCm: 2, surface: 'park', speedMPerMin: 60, safetyTags: ['park-path'] },
-      { id: 's5', from: 'park', to: 'school', mapLengthCm: 4, surface: 'road', speedMPerMin: 80, safetyTags: ['sidewalk'] },
+      { id: 's3', from: 'home', to: 'school', mapLengthCm: 6, surface: 'road', speedMPerMin: 80, safetyTags: ['sidewalk'] },
     ],
     routes: [
-      { id: 'route-a', label: '경로 A', segmentIds: ['s1', 's2'] },
-      { id: 'route-b', label: '경로 B', segmentIds: ['s3'] },
-      { id: 'route-c', label: '경로 C', segmentIds: ['s4', 's5'] },
+      { id: 'route-a', label: '경로 A (공원)', segmentIds: ['s1', 's2'] },
+      { id: 'route-b', label: '경로 B (큰길)', segmentIds: ['s3'] },
     ],
     startId: 'home',
     destinationId: 'school',
