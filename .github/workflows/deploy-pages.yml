@@ -26,10 +26,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Publish dist to docs/
+      - name: Publish dist into docs/ (keep design docs)
         run: |
-          rm -rf docs
           mkdir -p docs
+          # remove previous site assets only
+          rm -rf docs/assets docs/index.html
           cp -R dist/. docs/
           touch docs/.nojekyll
           git config user.name "github-actions[bot]"
