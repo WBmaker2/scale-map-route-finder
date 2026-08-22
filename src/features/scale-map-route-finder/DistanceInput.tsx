@@ -24,6 +24,8 @@ export default function DistanceInput({
           id={id}
           type="number"
           inputMode="numeric"
+          min={0}
+          step={1}
           value={value}
           onChange={(e) =>
             onChange(e.target.value === '' ? Number.NaN : Number(e.target.value))

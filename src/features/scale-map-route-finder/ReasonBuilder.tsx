@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { reasonTemplates } from '../../data/feedbackRules';
 
 type ReasonBuilderProps = {
@@ -15,6 +15,7 @@ export default function ReasonBuilder({
   onChange,
   title = '근거 문장 만들기',
 }: ReasonBuilderProps) {
+  const idPrefix = useId();
   const [templateIdx, setTemplateIdx] = useState(0);
   const template = reasonTemplates[templateIdx];
   const slotCount = useMemo(
@@ -45,9 +46,10 @@ export default function ReasonBuilder({
       <p>
         <strong>{title}</strong>
       </p>
-      <label>
+      <label htmlFor={`${idPrefix}-template`}>
         문장 틀
         <select
+          id={`${idPrefix}-template`}
           value={templateIdx}
           onChange={(e) => applyTemplate(Number(e.target.value))}
         >
@@ -60,9 +62,10 @@ export default function ReasonBuilder({
       </label>
       <div className="reason-slots">
         {slots.map((s, i) => (
-          <label key={i}>
+          <label key={i} htmlFor={`${idPrefix}-slot-${i}`}>
             빈칸 {i + 1}
             <input
+              id={`${idPrefix}-slot-${i}`}
               type="text"
               value={s}
               onChange={(e) => {
@@ -75,7 +78,11 @@ export default function ReasonBuilder({
           </label>
         ))}
       </div>
-      {value && <p className="reason-preview">완성: {value}</p>}
+      {value && (
+        <p className="reason-preview" role="status" aria-live="polite">
+          완성: {value}
+        </p>
+      )}
     </div>
   );
 }

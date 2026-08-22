@@ -4,5 +4,9 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: '/scale-map-route-finder/',
   plugins: [react()],
-  test: { environment: 'node', include: ['src/**/*.test.ts'] },
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['./src/test/setup.ts'],
+  },
 });

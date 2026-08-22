@@ -129,7 +129,7 @@ button.btn-link {
   border: none;
   text-decoration: underline;
   font-weight: 500;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0.25rem 0.5rem;
 }
 
@@ -173,7 +173,8 @@ button.mission-card.done .mission-icon {
 button.mission-card:hover,
 button.mission-card:focus-visible {
   border-color: var(--glow);
-  outline: none;
+  outline: 3px solid rgba(126, 184, 255, 0.8);
+  outline-offset: 2px;
   color: var(--ink);
 }
 
@@ -604,4 +605,306 @@ tr.row-selected {
 
 .result-summary li {
   margin: 0.35rem 0;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.gi-pulse {
+  animation: gi-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes gi-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(47, 111, 191, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 0.5rem rgba(47, 111, 191, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mission-step-progress {
+  margin: 0.75rem 0 1rem;
+  overflow-x: auto;
+}
+
+.mission-step-progress ol {
+  display: flex;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: max-content;
+}
+
+.mission-step-progress li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mission-step-progress li:not(:last-child)::after {
+  content: '›';
+  margin-left: 0.1rem;
+  color: #94a3b8;
+  font-size: 1.1rem;
+}
+
+.mission-step-progress li.active {
+  color: var(--accent-strong);
+}
+
+.mission-step-progress li.complete {
+  color: #15803d;
+}
+
+.step-number {
+  display: inline-flex;
+  width: 1.45rem;
+  height: 1.45rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.75rem;
+}
+
+.mission-step-progress li.active .step-number {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  color: #fff;
+}
+
+.mission-step-progress li.complete .step-number {
+  border-color: #22c55e;
+  background: #dcfce7;
+}
+
+.score-card {
+  background: #fff;
+  border: 2px solid #d6dde8;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.score-card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.score-card h3 {
+  margin: 0;
+  color: var(--ink);
+}
+
+.score-card-heading strong {
+  color: var(--accent-strong);
+  font-size: 1.2rem;
+}
+
+.score-card ul {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+}
+
+.score-card li {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr auto;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.35rem 0;
+  border-top: 1px solid #eef2f7;
+}
+
+.score-ok {
+  color: #15803d;
+}
+
+.score-pending {
+  color: #b45309;
+}
+
+.score-pending span:last-child,
+.score-ok span:last-child {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.excluded-routes {
+  border-left: 4px solid #b45309;
+  background: #fff7ed;
+  color: #7c2d12 !important;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+}
+
+.modal-panel {
+  width: min(100%, 34rem);
+  max-height: min(80vh, 44rem);
+  overflow-y: auto;
+}
+
+.danger-link {
+  color: #9a3412 !important;
+}
+
+.leg-road::before { background: #475569; }
+
+@media (max-width: 600px) {
+  .app {
+    padding: 0.75rem;
+  }
+
+  .hero,
+  .panel {
+    padding: 1rem;
+    border-radius: 12px;
+  }
+
+  .panel-top {
+    flex-direction: column;
+  }
+
+  .panel-top > button {
+    align-self: flex-start;
+  }
+
+  .mission-card {
+    padding-right: 0.75rem !important;
+  }
+
+  .done-badge {
+    position: static;
+    margin-top: 0.4rem;
+  }
+
+  .model-ruler-track {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .model-ruler-cell {
+    width: 2rem;
+    min-width: 2rem;
+  }
+
+  table,
+  thead,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+
+  table {
+    background: transparent;
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  tr,
+  tr.row-selected {
+    background: #fff;
+    border: 2px solid #d6dde8;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  tr.row-selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(92, 143, 214, 0.15);
+  }
+
+  td {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 0.5rem;
+    align-items: center;
+    border: 0;
+    border-bottom: 1px solid #eef2f7;
+    padding: 0.6rem 0.7rem;
+  }
+
+  td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+
+  td:last-child {
+    border-bottom: 0;
+  }
+
+  td:last-child button {
+    justify-self: start;
+    margin-top: 0;
+  }
+
+  .score-card li {
+    grid-template-columns: 1.4rem 1fr;
+  }
+
+  .score-card li span:last-child {
+    grid-column: 2;
+  }
+
+  .app-footer {
+    display: grid;
+    gap: 0.25rem;
+  }
 }

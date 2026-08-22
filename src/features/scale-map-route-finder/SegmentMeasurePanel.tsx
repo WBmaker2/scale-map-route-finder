@@ -10,6 +10,7 @@ import { stepwiseWrongFeedback } from '../../utils/wrongFeedback';
 import DistanceInput from './DistanceInput';
 import MapCanvas from './MapCanvas';
 import ModelRuler from './ModelRuler';
+import MissionStepProgress from './MissionStepProgress';
 
 export type HintMode = 'guide' | 'challenge';
 
@@ -102,6 +103,7 @@ export default function SegmentMeasurePanel({
           처음으로
         </button>
       </div>
+      <MissionStepProgress current="measure" />
       {goalReminder && <p className="goal-banner">{goalReminder}</p>}
       <div className="hint-toggle" role="group" aria-label="힌트 모드">
         <button
@@ -170,7 +172,7 @@ export default function SegmentMeasurePanel({
               aria-label={`${nodeLabel(seg.from)}에서 ${nodeLabel(seg.to)}, 실제 거리 미터`}
             />
             {hasAnswer && !ok && (
-              <p className="feedback">
+              <p className="feedback" role="status" aria-live="polite">
                 {stepwiseWrongFeedback(
                   wrongCount,
                   metersPerCm,
@@ -179,7 +181,11 @@ export default function SegmentMeasurePanel({
                 )}
               </p>
             )}
-            {ok && <p className="success">맞아요! 실제 거리는 {realM}m예요.</p>}
+            {ok && (
+              <p className="success" role="status" aria-live="polite">
+                맞아요! 실제 거리는 {realM}m예요.
+              </p>
+            )}
           </div>
 
           <div className="step-nav">
@@ -192,15 +198,21 @@ export default function SegmentMeasurePanel({
               이전 구간
             </button>
             {safeIndex < segIds.length - 1 ? (
-              <button
-                type="button"
-                disabled={!ok}
+                <button
+                  type="button"
+                  className={ok ? 'gi-pulse' : undefined}
+                  disabled={!ok}
                 onClick={() => setIndex((i) => i + 1)}
               >
                 다음 구간
               </button>
             ) : (
-              <button type="button" disabled={!allOk} onClick={onNext}>
+              <button
+                type="button"
+                className={allOk ? 'gi-pulse' : undefined}
+                disabled={!allOk}
+                onClick={onNext}
+              >
                 {nextLabel}
               </button>
             )}

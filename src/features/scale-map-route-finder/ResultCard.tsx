@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import type { RouteCase } from '../../types/routeCase';
-import { mapToRealDistanceM } from '../../utils/routeEvaluation';
 import { feedbackMessages } from '../../data/feedbackRules';
 import { missions } from '../../data/mapCases';
+import { mapToRealDistanceM } from '../../utils/routeEvaluation';
 import {
   nextMissionId,
   studentRouteDistanceM,
   studentRouteTimeMinutes,
 } from '../../utils/studentAnswers';
 import { markMissionComplete } from '../../utils/missionProgress';
-import { isMissionSuccess } from '../../utils/missionSuccess';
+import { routeChoiceFeedback } from '../../utils/routeFeedback';
+import { scoreMission, type MissionScore } from '../../utils/missionScoring';
 import ReasonBuilder from './ReasonBuilder';
+import MissionStepProgress from './MissionStepProgress';
 
 type Persona = 'delivery' | 'child';
 
@@ -20,10 +22,42 @@ type ResultCardProps = {
   selectedRoute: string | null;
   selectedByGoal: Partial<Record<Persona, string>>;
   answers?: Record<string, number>;
+  answersB?: Record<string, number>;
   onHome: () => void;
   onNextMission?: (missionId: string) => void;
   onComplete?: (missionId: string) => void;
 };
+
+const scoreLabels: Array<keyof Pick<MissionScore, 'calculation' | 'conditions' | 'routeChoice' | 'reason'>> = [
+  'calculation',
+  'conditions',
+  'routeChoice',
+  'reason',
+];
+
+const scoreNames: Record<(typeof scoreLabels)[number], string> = {
+  calculation: '축척 계산',
+  conditions: '조건 확인',
+  routeChoice: '경로 선택',
+  reason: '근거 설명',
+};
+
+async function copyTextToClipboard(text: string) {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  const copied = document.execCommand('copy');
+  textarea.remove();
+  if (!copied) throw new Error('copy failed');
+}
 
 export default function ResultCard({
   mission,
@@ -31,6 +65,7 @@ export default function ResultCard({
   selectedRoute,
   selectedByGoal,
   answers = {},
+  answersB = {},
   onHome,
   onNextMission,
   onComplete,
@@ -38,13 +73,24 @@ export default function ResultCard({
   const [reason, setReason] = useState('');
   const [reasonDelivery, setReasonDelivery] = useState('');
   const [reasonChild, setReasonChild] = useState('');
+  const [copyStatus, setCopyStatus] = useState('');
 
-  const accepted =
-    trainingComplete ||
-    (mission
-      ? isMissionSuccess(mission, selectedRoute, selectedByGoal)
-      : false);
-
+  const reasonReady = mission
+    ? mission.missionType === 'dual-persona'
+      ? Boolean(reasonDelivery && reasonChild)
+      : Boolean(reason)
+    : false;
+  const score = mission
+    ? scoreMission(
+        mission,
+        answers,
+        answersB,
+        selectedRoute,
+        selectedByGoal,
+        reasonReady,
+      )
+    : null;
+  const accepted = trainingComplete || Boolean(score?.routeChoice);
   const completedId = trainingComplete
     ? 'mission-0'
     : accepted && mission
@@ -55,29 +101,33 @@ export default function ResultCard({
     if (!completedId) return;
     markMissionComplete(completedId);
     onComplete?.(completedId);
+    // 완료 기록은 결과 화면 진입 시 한 번만 부모 저장소와 동기화합니다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [completedId]);
 
   if (trainingComplete || !mission) {
     const next = nextMissionId('mission-0');
-    const nextTitle = missions.find((m) => m.id === next)?.title;
+    const nextTitle = missions.find((item) => item.id === next)?.title;
     return (
       <div className="app panel">
-        <div className="complete-stamp" role="status">
+        <MissionStepProgress current="result" />
+        <div className="complete-stamp" role="status" aria-live="polite">
           <span className="complete-stamp-check" aria-hidden>
             ✓
           </span>
           <span>미션 0 완료</span>
         </div>
         <h2>결과 카드</h2>
-        <p className="success">축척 자 훈련을 완료했어요!</p>
+        <p className="success" role="status" aria-live="polite">
+          축척 자 훈련을 완료했어요!
+        </p>
         <p>잘한 점: 모형 자 칸을 세고 축척을 곱해 실제 거리를 구했어요.</p>
         <p className="notice">
           홈 화면 미션 카드에 <strong>완료</strong> 표시가 남아요.
         </p>
         <p className="notice">{feedbackMessages.success}</p>
         {next && onNextMission && (
-          <button type="button" onClick={() => onNextMission(next)}>
+          <button type="button" className="gi-pulse" onClick={() => onNextMission(next)}>
             다음 미션: {nextTitle}
           </button>
         )}
@@ -89,10 +139,9 @@ export default function ResultCard({
   }
 
   const routeLabel = (id: string | null | undefined) =>
-    mission.routes.find((r) => r.id === id)?.label ?? '—';
-
+    mission.routes.find((route) => route.id === id)?.label ?? '—';
   const next = nextMissionId(mission.id);
-  const nextTitle = missions.find((m) => m.id === next)?.title;
+  const nextTitle = missions.find((item) => item.id === next)?.title;
   const missionNum = mission.id.replace('mission-', '');
 
   const summaryBits: string[] = [];
@@ -100,31 +149,35 @@ export default function ResultCard({
     summaryBits.push(`배달원 → ${routeLabel(selectedByGoal.delivery)}`);
     summaryBits.push(`어린이 → ${routeLabel(selectedByGoal.child)}`);
   } else if (mission.missionType === 'dual-scale') {
+    const segment = mission.segments[0];
+    summaryBits.push(
+      `지도 A 입력: ${answers[segment.id] ?? '입력 필요'}m · 지도 B 입력: ${answersB[segment.id] ?? '입력 필요'}m`,
+    );
     summaryBits.push('두 지도의 실제 거리가 같음을 확인했어요.');
   } else if (selectedRoute) {
-    const dist = studentRouteDistanceM(mission, selectedRoute, answers);
+    const distance = studentRouteDistanceM(mission, selectedRoute, answers);
     const time = studentRouteTimeMinutes(mission, selectedRoute, answers);
     summaryBits.push(`선택: ${routeLabel(selectedRoute)}`);
-    if (dist != null) summaryBits.push(`내가 잰 거리 합계: ${dist}m`);
-    if (time != null) {
-      summaryBits.push(`예상 시간: ${Math.round(time * 10) / 10}분`);
-    }
+    if (distance != null) summaryBits.push(`내가 잰 거리 합계: ${distance}m`);
+    if (time != null) summaryBits.push(`예상 시간: ${Math.round(time * 10) / 10}분`);
   }
 
-  const reasonReady =
-    mission.missionType === 'dual-persona'
-      ? Boolean(reasonDelivery && reasonChild)
-      : Boolean(reason);
+  const feedback = routeChoiceFeedback(mission, selectedRoute, selectedByGoal);
 
-  const copyText = () => {
+  const copyResult = async () => {
     const parts = [
       mission.title,
       ...summaryBits,
       reason || reasonDelivery || '',
       reasonChild,
-      accepted ? feedbackMessages.success : '다시 비교해 보세요.',
+      accepted ? feedbackMessages.success : feedback ?? '다시 비교해 보세요.',
     ].filter(Boolean);
-    navigator.clipboard?.writeText(parts.join('\n'));
+    try {
+      await copyTextToClipboard(parts.join('\n'));
+      setCopyStatus('결과를 복사했어요.');
+    } catch {
+      setCopyStatus('복사하지 못했어요. 결과를 직접 선택해 주세요.');
+    }
   };
 
   return (
@@ -135,18 +188,17 @@ export default function ResultCard({
           처음으로
         </button>
       </div>
+      <MissionStepProgress current="result" />
       {accepted && (
-        <div className="complete-stamp" role="status">
+        <div className="complete-stamp" role="status" aria-live="polite">
           <span className="complete-stamp-check" aria-hidden>
             ✓
           </span>
           <span>미션 {missionNum} 완료</span>
         </div>
       )}
-      <p className={accepted ? 'success' : 'feedback'}>
-        {accepted
-          ? '목적에 맞는 경로를 선택했어요!'
-          : '다시 거리와 조건을 비교해 보세요.'}
+      <p className={accepted ? 'success' : 'feedback'} role="status" aria-live="polite">
+        {accepted ? '목적에 맞는 경로를 선택했어요!' : feedback}
       </p>
       {accepted && (
         <p className="notice">
@@ -159,6 +211,24 @@ export default function ResultCard({
         ))}
       </ul>
       <p className="notice">{mission.constraintLabels.join(' · ')}</p>
+
+      {score && (
+        <section className="score-card" aria-label="학습 확인 점수">
+          <div className="score-card-heading">
+            <h3>학습 확인</h3>
+            <strong>{score.earned}/{score.total}</strong>
+          </div>
+          <ul>
+            {scoreLabels.map((key) => (
+              <li key={key} className={score[key] ? 'score-ok' : 'score-pending'}>
+                <span aria-hidden>{score[key] ? '✓' : '○'}</span>
+                <span>{scoreNames[key]}</span>
+                <span>{score[key] ? '확인됨' : '다시 확인'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {mission.missionType === 'dual-persona' ? (
         <>
@@ -178,12 +248,14 @@ export default function ResultCard({
       )}
 
       {reasonReady && accepted && (
-        <p className="success">{feedbackMessages.success}</p>
+        <p className="success" role="status" aria-live="polite">
+          {feedbackMessages.success}
+        </p>
       )}
 
       <div className="step-nav">
         {accepted && next && onNextMission && (
-          <button type="button" onClick={() => onNextMission(next)}>
+          <button type="button" className="gi-pulse" onClick={() => onNextMission(next)}>
             다음 미션: {nextTitle}
           </button>
         )}
@@ -192,10 +264,15 @@ export default function ResultCard({
             홈에서 다시 도전
           </button>
         )}
-        <button type="button" className="btn-secondary" onClick={copyText}>
+        <button type="button" className="btn-secondary" onClick={copyResult}>
           결과 복사
         </button>
       </div>
+      {copyStatus && (
+        <p className="notice" role="status" aria-live="polite">
+          {copyStatus}
+        </p>
+      )}
     </div>
   );
 }
@@ -213,15 +290,15 @@ export function ScaleComparePanel({
   onResult: () => void;
   onHome: () => void;
 }) {
-  const seg = mission.segments[0];
-  const aM = mapToRealDistanceM(seg.mapLengthCm, mission.scale);
+  const segment = mission.segments[0];
+  const aM = mapToRealDistanceM(segment.mapLengthCm, mission.scale);
   const altCm =
-    seg.alternateMapLengthCm ??
-    seg.mapLengthCm *
+    segment.alternateMapLengthCm ??
+    segment.mapLengthCm *
       (mission.scale.realValue / mission.alternateScale!.realValue);
   const bM = mapToRealDistanceM(altCm, mission.alternateScale!);
-  const studentA = answers[seg.id];
-  const studentB = answersB[seg.id];
+  const studentA = answers[segment.id];
+  const studentB = answersB[segment.id];
   const match =
     aM === bM && Number(studentA) === aM && Number(studentB) === bM;
 
@@ -233,17 +310,18 @@ export function ScaleComparePanel({
           처음으로
         </button>
       </div>
+      <MissionStepProgress current="compare" />
       <p className="notice">아래는 여러분이 입력한 값이에요.</p>
       <p>
         지도 A: {studentA != null ? `${studentA}m` : '입력 필요'} · 지도 B:{' '}
         {studentB != null ? `${studentB}m` : '입력 필요'}
       </p>
-      <p>
+      <p className={match ? 'success' : 'feedback'} role="status" aria-live="polite">
         {match
           ? '축척이 다르지만 실제 거리는 같아요!'
           : '두 값을 다시 계산해 보세요.'}
       </p>
-      <button type="button" disabled={!match} onClick={onResult}>
+      <button type="button" className={match ? 'gi-pulse' : undefined} disabled={!match} onClick={onResult}>
         결과 보기
       </button>
     </div>

@@ -1,5 +1,7 @@
 # 축척 지도 길찾기 MVP 구현 계획
 
+> 이 문서는 2026-07-27의 초기 계획 기록입니다. 현재 구현·개선 상태와 검증 명령은 저장소 루트의 `README.md`, `DESIGN.md`, `TESTING.md`와 `project-docs/superpowers/plans/2026-08-22-scale-map-route-finder-improvements.md`를 기준으로 합니다.
+
 ## 1. 문서 상태
 
 | 항목 | 내용 |
@@ -510,4 +512,3 @@ src/
 - 실제 생활 안전 안내와 수업용 가상 조건의 경계를 충분히 표시했는가
 
 사용자 승인 전에는 구현을 시작하지 않습니다.
-

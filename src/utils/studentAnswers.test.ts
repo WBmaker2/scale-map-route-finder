@@ -17,9 +17,9 @@ describe('studentAnswers', () => {
     expect(ids).not.toContain('m3s3');
   });
 
-  it('mission-1 only has three measurable segments', () => {
+  it('mission-1 includes every segment from its three candidate routes', () => {
     const m1 = getMission('mission-1')!;
-    expect(measurableSegmentIds(m1).sort()).toEqual(['s1', 's2', 's3']);
+    expect(measurableSegmentIds(m1).sort()).toEqual(['s1', 's2', 's3', 's4', 's5']);
   });
 
   it('sums student distances for a route', () => {
@@ -32,10 +32,10 @@ describe('studentAnswers', () => {
 
   it('computes time from student distance and segment speed', () => {
     const m1 = getMission('mission-1')!;
-    // 500m / 80 = 6.25
+    // 500m / 100 = 5
     expect(
       studentRouteTimeMinutes(m1, 'route-a', { s1: 300, s2: 200 }),
-    ).toBe(6.25);
+    ).toBe(5);
   });
 
   it('nextMissionId walks the sequence', () => {

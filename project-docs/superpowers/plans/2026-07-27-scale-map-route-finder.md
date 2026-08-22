@@ -12,7 +12,7 @@
 
 **Tech Stack:** Vite, React 18+, TypeScript, Vitest, CSS (별도 CSS 파일, 유틸 프레임워크 불필요)
 
-**Spec:** `docs/superpowers/specs/2026-07-27-scale-map-route-finder-design.md`
+**Spec:** `project-docs/superpowers/specs/2026-07-27-scale-map-route-finder-design.md`
 
 ---
 

@@ -38,6 +38,7 @@ export default function MapCanvas({
         viewBox="0 0 400 220"
         role="img"
         aria-label="가상 지도 별빛 마을"
+        aria-describedby="map-description"
       >
         <defs>
           <pattern id="grass" width="16" height="16" patternUnits="userSpaceOnUse">
@@ -144,10 +145,16 @@ export default function MapCanvas({
           );
         })}
       </svg>
-      {showLegend && (hasConstruction || hasCrosswalk) && (
+      <p className="sr-only" id="map-description">
+        집, {mission.nodes.find((node) => node.id === mission.destinationId)?.label ?? '목적지'}를
+        잇는 {mission.segments.length}개 구간의 가상 지도입니다.
+        파란색으로 강조된 선은 지금 살펴보는 경로 또는 구간입니다.
+      </p>
+      {showLegend && (
         <ul className="map-legend" aria-label="지도 범례">
           {hasCrosswalk && <li className="leg-cross">횡단보도 길</li>}
           {hasConstruction && <li className="leg-block">공사·금지 구간</li>}
+          {!hasCrosswalk && !hasConstruction && <li className="leg-road">일반 길</li>}
           <li className="leg-active">지금 재는 길</li>
         </ul>
       )}

@@ -5,21 +5,25 @@ export const missions: RouteCase[] = [
   {
     id: 'mission-1',
     title: '학교까지 가장 짧은 길',
-    description: '구간을 재고 가장 짧은 경로를 고르세요.',
+    description: '구간을 재고 실제 거리를 더해 가장 짧은 경로를 고르세요.',
     scale: SCALE_100M,
     nodes: [
       { id: 'home', label: '집', x: 40, y: 180, type: 'start' },
       { id: 'school', label: '학교', x: 360, y: 40, type: 'destination' },
       { id: 'park', label: '공원', x: 200, y: 120, type: 'landmark' },
+      { id: 'market', label: '시장', x: 180, y: 220, type: 'landmark' },
     ],
     segments: [
-      { id: 's1', from: 'home', to: 'park', mapLengthCm: 3, surface: 'road', speedMPerMin: 80, safetyTags: ['sidewalk'] },
-      { id: 's2', from: 'park', to: 'school', mapLengthCm: 2, surface: 'road', speedMPerMin: 80, safetyTags: ['sidewalk'] },
-      { id: 's3', from: 'home', to: 'school', mapLengthCm: 6, surface: 'road', speedMPerMin: 80, safetyTags: ['sidewalk'] },
+      { id: 's1', from: 'home', to: 'park', mapLengthCm: 3, surface: 'road', speedMPerMin: 100, safetyTags: ['sidewalk'] },
+      { id: 's2', from: 'park', to: 'school', mapLengthCm: 2, surface: 'road', speedMPerMin: 100, safetyTags: ['sidewalk'] },
+      { id: 's3', from: 'home', to: 'school', mapLengthCm: 6, surface: 'road', speedMPerMin: 100, safetyTags: ['sidewalk'] },
+      { id: 's4', from: 'home', to: 'market', mapLengthCm: 4, surface: 'road', speedMPerMin: 100, safetyTags: ['sidewalk'] },
+      { id: 's5', from: 'market', to: 'school', mapLengthCm: 4, surface: 'road', speedMPerMin: 100, safetyTags: ['sidewalk'] },
     ],
     routes: [
       { id: 'route-a', label: '경로 A (공원)', segmentIds: ['s1', 's2'] },
       { id: 'route-b', label: '경로 B (큰길)', segmentIds: ['s3'] },
+      { id: 'route-c', label: '경로 C (시장)', segmentIds: ['s4', 's5'] },
     ],
     startId: 'home',
     destinationId: 'school',
@@ -32,7 +36,7 @@ export const missions: RouteCase[] = [
   {
     id: 'mission-2',
     title: '제한 시간 안에 도서관',
-    description: '15분 안에 도착하는 경로를 고르세요. 거리와 시간을 비교해요.',
+    description: '15분 안에 도착하면서 가장 빠른 경로를 고르세요. 거리와 시간을 비교해요.',
     scale: SCALE_100M,
     nodes: [
       { id: 'home', label: '집', x: 40, y: 160, type: 'start' },
@@ -50,7 +54,7 @@ export const missions: RouteCase[] = [
     ],
     startId: 'home',
     destinationId: 'library',
-    constraintLabels: ['15분 안에 도착해야 해요.'],
+    constraintLabels: ['15분 안에 도착하면서 가장 빠른 경로를 찾아요.'],
     requiredSafetyTags: [],
     timeLimitMinutes: 15,
     acceptedRouteIdsByGoal: { fastest: ['lib-b'] },
@@ -71,7 +75,7 @@ export const missions: RouteCase[] = [
       { id: 'm3s3', from: 'home', to: 'school', mapLengthCm: 4, surface: 'road', speedMPerMin: 80, safetyTags: ['sidewalk', 'construction'], blocked: true },
       { id: 'm3s1', from: 'home', to: 'cross', mapLengthCm: 2, surface: 'crosswalk', speedMPerMin: 50, safetyTags: ['crosswalk', 'sidewalk'] },
       { id: 'm3s2', from: 'cross', to: 'school', mapLengthCm: 3, surface: 'road', speedMPerMin: 60, safetyTags: ['sidewalk'] },
-      { id: 'm3s4', from: 'home', to: 'school', mapLengthCm: 5, surface: 'road', speedMPerMin: 80, safetyTags: ['sidewalk'] },
+      { id: 'm3s4', from: 'home', to: 'school', mapLengthCm: 5, surface: 'road', speedMPerMin: 100, safetyTags: ['sidewalk'] },
     ],
     routes: [
       { id: 'safe-a', label: '경로 A (횡단보도)', segmentIds: ['m3s1', 'm3s2'] },
@@ -91,7 +95,7 @@ export const missions: RouteCase[] = [
   {
     id: 'mission-4',
     title: '축척이 다른 두 지도',
-    description: '같은 길이, 다른 축척 — 실제 거리가 같은지 확인해요.',
+    description: '지도 길이는 다르지만 실제 거리는 같은 두 지도를 비교해요.',
     scale: SCALE_100M,
     alternateScale: SCALE_200M,
     nodes: [
@@ -123,7 +127,7 @@ export const missions: RouteCase[] = [
     segments: [
       { id: 'p1', from: 'home', to: 'cw', mapLengthCm: 2, surface: 'crosswalk', speedMPerMin: 50, safetyTags: ['crosswalk', 'sidewalk'] },
       { id: 'p2', from: 'cw', to: 'shop', mapLengthCm: 2, surface: 'road', speedMPerMin: 100, safetyTags: ['sidewalk'] },
-      { id: 'p3', from: 'home', to: 'shop', mapLengthCm: 4, surface: 'road', speedMPerMin: 120, safetyTags: ['sidewalk'] },
+      { id: 'p3', from: 'home', to: 'shop', mapLengthCm: 4, surface: 'road', speedMPerMin: 100, safetyTags: ['sidewalk'] },
     ],
     routes: [
       { id: 'p-safe', label: '경로 A (안전)', segmentIds: ['p1', 'p2'] },
