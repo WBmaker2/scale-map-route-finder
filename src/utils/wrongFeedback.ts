@@ -1,4 +1,5 @@
 import { feedbackMessages } from '../data/feedbackRules';
+import { formatScaleFormula } from './scaleCalculation';
 
 /** 오답 횟수에 따라 힌트를 단계적으로 강화 */
 export function stepwiseWrongFeedback(
@@ -11,10 +12,14 @@ export function stepwiseWrongFeedback(
     return feedbackMessages.mapVsReal;
   }
   if (attempts === 2) {
-    return `다시: 지도 길이(cm) × ${metersPerCm}m = 실제 거리(m)예요.`;
+    return `다시: 지도 칸 수 × ${metersPerCm}m = 실제 거리(m)예요.`;
   }
   if (revealMapCm) {
-    return `힌트: ${mapCm}cm × ${metersPerCm}m = ${mapCm * metersPerCm}m이에요.`;
+    return `힌트: ${formatScaleFormula(
+      mapCm,
+      metersPerCm,
+      mapCm * metersPerCm,
+    )}이에요.`;
   }
-  return `힌트: 모형 자 칸 수를 세고, 그 수에 ${metersPerCm}을 곱해 보세요.`;
+  return `힌트: 모형 자 칸 수를 세고, 그 수에 ${metersPerCm}m를 곱해 보세요.`;
 }

@@ -18,6 +18,16 @@ export function formatDistanceM(meters: number): string {
   return `${meters}m`;
 }
 
+/** 1cm 단위의 지도 칸 수와 실제 거리 환산값을 단위가 맞게 표시합니다. */
+export function formatScaleFormula(
+  mapLengthCm: number,
+  metersPerCm: number,
+  resultM?: number,
+): string {
+  const result = resultM == null ? '?m' : `${resultM}m`;
+  return `${mapLengthCm} × ${metersPerCm}m = ${result}`;
+}
+
 export function alternateMapLengthCm(
   mapLengthCm: number,
   scale: Scale,

@@ -1,5 +1,8 @@
 import type { RouteCase } from '../../types/routeCase';
-import { scaleToMetersPerCm } from '../../utils/scaleCalculation';
+import {
+  formatScaleFormula,
+  scaleToMetersPerCm,
+} from '../../utils/scaleCalculation';
 import MapCanvas from './MapCanvas';
 import ModelRuler from './ModelRuler';
 import MissionStepProgress from './MissionStepProgress';
@@ -40,7 +43,7 @@ export default function ScaleGuide({
         <p>예시 모형 자(3cm):</p>
         <ModelRuler lengthCm={3} />
         <p className="calc-hint">
-          예: 3cm × {metersPerCm}m = {3 * metersPerCm}m
+          예: {formatScaleFormula(3, metersPerCm, 3 * metersPerCm)}
         </p>
       </div>
       <button type="button" className="gi-pulse" onClick={onConfirm}>

@@ -28,6 +28,29 @@ async function reachMissionTwoCompare() {
 }
 
 describe('ScaleMapRouteFinderApp', () => {
+  it('shows dimensionally valid formulas in training and mission guidance', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: '탐험 시작하기' }));
+
+    expect(screen.getByText('계산식: 2 × 100m = ?m')).toBeInTheDocument();
+    expect(screen.queryByText(/2cm × 100m/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '처음으로' }));
+    await user.click(
+      screen.getByRole('button', { name: /미션 1 학교까지 가장 짧은 길/ }),
+    );
+
+    expect(screen.getByText('예: 3 × 100m = 300m')).toBeInTheDocument();
+    expect(screen.queryByText(/3cm × 100m/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '확인했어요' }));
+
+    expect(screen.getByText('계산식: 3 × 100m = ?m')).toBeInTheDocument();
+    expect(screen.queryByText(/3cm × 100m/)).not.toBeInTheDocument();
+  });
+
   it('opens an accessible update dialog and restores focus on Escape', async () => {
     const user = userEvent.setup();
     render(<App />);

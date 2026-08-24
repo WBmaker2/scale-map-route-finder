@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { RouteCase } from '../../types/routeCase';
 import {
   alternateMapLengthCm,
+  formatScaleFormula,
   mapToRealDistanceM,
   scaleToMetersPerCm,
 } from '../../utils/scaleCalculation';
@@ -156,12 +157,12 @@ export default function SegmentMeasurePanel({
             />
             {guide && (
               <p className="calc-hint">
-                계산식: {mapCm}cm × {metersPerCm}m = ? m
+                계산식: {formatScaleFormula(mapCm, metersPerCm)}
               </p>
             )}
             {!guide && (
               <p className="calc-hint muted-hint">
-                힌트: 칸 수 × {metersPerCm} = 실제 거리(m)
+                힌트: 칸 수 × {metersPerCm}m = 실제 거리(m)
               </p>
             )}
             <DistanceInput

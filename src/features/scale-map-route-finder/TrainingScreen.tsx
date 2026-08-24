@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { SCALE_100M } from '../../data/feedbackRules';
 import { scaleLessons } from '../../data/scaleLessons';
-import { scaleToMetersPerCm } from '../../utils/scaleCalculation';
+import {
+  formatScaleFormula,
+  scaleToMetersPerCm,
+} from '../../utils/scaleCalculation';
 import { stepwiseWrongFeedback } from '../../utils/wrongFeedback';
 import DistanceInput from './DistanceInput';
 import ModelRuler from './ModelRuler';
@@ -73,11 +76,11 @@ export default function TrainingScreen({ onHome, onComplete }: TrainingScreenPro
         <ModelRuler lengthCm={lesson.mapLengthCm} revealLength={guide} />
         {guide ? (
           <p className="calc-hint">
-            계산식: {lesson.mapLengthCm}cm × {metersPerCm}m = ? m
+            계산식: {formatScaleFormula(lesson.mapLengthCm, metersPerCm)}
           </p>
         ) : (
           <p className="calc-hint muted-hint">
-            힌트: 칸 수 × {metersPerCm} = 실제 거리(m)
+            힌트: 칸 수 × {metersPerCm}m = 실제 거리(m)
           </p>
         )}
         <DistanceInput
@@ -111,7 +114,12 @@ export default function TrainingScreen({ onHome, onComplete }: TrainingScreenPro
         )}
         {ok && (
           <p className="success" role="status" aria-live="polite">
-            맞아요! {lesson.mapLengthCm} × {metersPerCm} = {lesson.expectedRealM}m
+            맞아요!{' '}
+            {formatScaleFormula(
+              lesson.mapLengthCm,
+              metersPerCm,
+              lesson.expectedRealM,
+            )}
           </p>
         )}
       </div>

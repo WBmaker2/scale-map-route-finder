@@ -19,7 +19,7 @@
 - 단일 TS/TSX 파일은 500줄 이하로 유지합니다.
 - 미션 2는 “제한 시간 이내 + 가장 빠른 경로” 기준을 화면과 채점에서 동일하게 사용합니다.
 - 부분 점수는 계산·조건·경로 선택·근거 문장 작성으로 분리해 결과 화면에 표시합니다.
-- 커밋·푸시·배포는 실행하지 않습니다.
+- 초기 구현 단계에서는 커밋·푸시·배포를 제외하며, 후속 사용자 요청이 있을 때만 별도 릴리스 절차로 실행합니다.
 
 ---
 
@@ -239,20 +239,47 @@ Expected: 타입 오류 0, 테스트 실패 0, 빌드 성공.
 
 ---
 
+### Task 6: 단위가 붙은 수식 일관성 후속
+
+**Files:**
+- Modify: `src/utils/scaleCalculation.ts`, `src/utils/wrongFeedback.ts`, `TrainingScreen.tsx`, `ScaleGuide.tsx`, `SegmentMeasurePanel.tsx`
+- Modify: `README.md`, `2026-07-27-scale-map-route-finder-mvp.md`, `project-docs/superpowers/specs/2026-07-27-scale-map-route-finder-design.md`
+- Modify: `src/utils/scaleCalculation.test.ts`, `src/utils/wrongFeedback.test.ts`, `src/ScaleMapRouteFinderApp.test.tsx`
+
+- [x] **Step 1: 수식 표현 감사**
+
+`cm × m`처럼 서로 다른 길이 단위를 곱하는 화면·피드백 문자열을 찾고, 지도 길이는 숫자(1cm 칸의 개수)로, 환산값은 `m` 단위로 표시하는 공통 형식을 정합니다.
+
+- [x] **Step 2: 공통 표시 함수와 화면 적용**
+
+`formatScaleFormula()`를 사용해 훈련·축척 안내·구간 측정·오답 힌트의 계산식을 `2 × 100m = ?m`처럼 통일합니다.
+
+- [x] **Step 3: 문서·업데이트 내역 동기화**
+
+기획·설계 문서의 계산 규칙에 `1cm당 실제 거리`를 명시하고, 앱 업데이트 내역에 단위 개선을 기록합니다.
+
+- [x] **Step 4: 회귀 검증**
+
+수식 테스트, 타입 검사, 전체 테스트, 빌드, diff 공백 검사를 실행하고 잘못된 `지도 길이(cm) × 환산값(m)` 실행 문자열이 화면·피드백·생성 산출물에 남지 않았는지 확인합니다.
+
+---
+
 ## Verification Record
 
 - `npm run typecheck`: PASS
-- `npm test`: PASS, 11 files / 44 tests
+- `npm test`: PASS, 11 files / 47 tests
 - `npm run build`: PASS
 - `git diff --check`: PASS
+- 단위 수식 감사: PASS, 화면·피드백·Pages 생성 번들에 잘못된 `지도 길이(cm) × 환산값(m)` 실행 문자열 없음
+- 공통 수식 표시: PASS, `2 × 100m = ?m`·`3 × 100m = 300m`으로 통일
 - 브라우저 학생 경로: 미션 0~5 PASS
 - 모달: `aria-modal`, Escape 닫기, 원래 버튼 포커스 복귀 PASS
 - 375px: body/document scroll width 360px, 비교표 카드 행, 최소 버튼 높이 44px PASS
 - 브라우저 console error/warn: 없음
-- 배포: 실행하지 않음
+- 초기 개선 검증 시점의 배포: 실행하지 않음(후속 릴리스는 별도 증거로 확인)
 
 ## Execution Notes
 
-- 구현 순서는 Task 1 → Task 2 → Task 3 → Task 4 → Task 5입니다.
+- 구현 순서는 Task 1 → Task 2 → Task 3 → Task 4 → Task 5 → Task 6입니다.
 - 설정·문서 변경은 TDD 예외로 처리하되, YAML과 문서 경로는 별도 명령으로 검증합니다.
-- 모든 변경은 사용자 승인 범위 안에서만 수행하며, 배포는 하지 않습니다.
+- 모든 변경은 사용자 승인 범위 안에서만 수행하며, 후속 배포 요청은 검증·푸시·공개 URL 확인을 별도 수행합니다.

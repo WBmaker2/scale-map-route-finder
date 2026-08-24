@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   alternateMapLengthCm,
   formatDistanceM,
+  formatScaleFormula,
   mapToRealDistanceM,
   scaleToMetersPerCm,
   sumDistancesM,
@@ -41,6 +42,11 @@ describe('scaleCalculation', () => {
   it('formats display only at the end', () => {
     expect(formatDistanceM(1500)).toBe('1.5km');
     expect(formatDistanceM(300)).toBe('300m');
+  });
+
+  it('formats scale multiplication with units on the conversion factor', () => {
+    expect(formatScaleFormula(2, 100)).toBe('2 × 100m = ?m');
+    expect(formatScaleFormula(3, 100, 300)).toBe('3 × 100m = 300m');
   });
 
   it('derives alternate map length from scale ratio', () => {
