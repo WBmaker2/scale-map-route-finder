@@ -14,6 +14,10 @@ export default function MapCanvas({
   activeSegmentId,
   showLegend = true,
 }: MapCanvasProps) {
+  const startLabel =
+    mission.nodes.find((node) => node.id === mission.startId)?.label ?? '출발점';
+  const destinationLabel =
+    mission.nodes.find((node) => node.id === mission.destinationId)?.label ?? '목적지';
   const route = highlightRouteId
     ? mission.routes.find((r) => r.id === highlightRouteId)
     : null;
@@ -37,7 +41,7 @@ export default function MapCanvas({
         className="map-svg"
         viewBox="0 0 400 220"
         role="img"
-        aria-label="가상 지도 별빛 마을"
+        aria-label={`가상 지도 별빛 마을, ${startLabel}에서 ${destinationLabel}까지`}
         aria-describedby="map-description"
       >
         <defs>
@@ -146,8 +150,8 @@ export default function MapCanvas({
         })}
       </svg>
       <p className="sr-only" id="map-description">
-        집, {mission.nodes.find((node) => node.id === mission.destinationId)?.label ?? '목적지'}를
-        잇는 {mission.segments.length}개 구간의 가상 지도입니다.
+        {startLabel}에서 {destinationLabel}까지 이어지는 {mission.segments.length}개 구간의
+        가상 지도입니다.
         파란색으로 강조된 선은 지금 살펴보는 경로 또는 구간입니다.
       </p>
       {showLegend && (

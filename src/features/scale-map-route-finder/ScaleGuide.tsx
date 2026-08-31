@@ -6,6 +6,7 @@ import {
 import MapCanvas from './MapCanvas';
 import ModelRuler from './ModelRuler';
 import MissionStepProgress from './MissionStepProgress';
+import useFocusOnMount from './useFocusOnMount';
 
 export default function ScaleGuide({
   mission,
@@ -16,12 +17,20 @@ export default function ScaleGuide({
   onConfirm: () => void;
   onHome: () => void;
 }) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
   const metersPerCm = scaleToMetersPerCm(mission.scale);
 
   return (
     <div className="app panel">
       <div className="panel-top">
-        <h2>축척 확인</h2>
+        <div>
+          <p className="mission-chip">
+            미션 {mission.id.replace('mission-', '')} · {mission.title}
+          </p>
+          <h2 ref={headingRef} className="screen-heading" tabIndex={-1}>
+            축척 확인
+          </h2>
+        </div>
         <button type="button" className="btn-secondary" onClick={onHome}>
           처음으로
         </button>

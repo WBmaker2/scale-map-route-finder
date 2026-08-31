@@ -13,6 +13,7 @@ import { routeChoiceFeedback } from '../../utils/routeFeedback';
 import { scoreMission, type MissionScore } from '../../utils/missionScoring';
 import ReasonBuilder from './ReasonBuilder';
 import MissionStepProgress from './MissionStepProgress';
+import useFocusOnMount from './useFocusOnMount';
 
 type Persona = 'delivery' | 'child';
 
@@ -24,6 +25,7 @@ type ResultCardProps = {
   answers?: Record<string, number>;
   answersB?: Record<string, number>;
   onHome: () => void;
+  onRetry?: () => void;
   onNextMission?: (missionId: string) => void;
   onComplete?: (missionId: string) => void;
 };
@@ -67,9 +69,11 @@ export default function ResultCard({
   answers = {},
   answersB = {},
   onHome,
+  onRetry,
   onNextMission,
   onComplete,
 }: ResultCardProps) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
   const [reason, setReason] = useState('');
   const [reasonDelivery, setReasonDelivery] = useState('');
   const [reasonChild, setReasonChild] = useState('');
@@ -117,7 +121,9 @@ export default function ResultCard({
           </span>
           <span>미션 0 완료</span>
         </div>
-        <h2>결과 카드</h2>
+        <h2 ref={headingRef} className="screen-heading" tabIndex={-1}>
+          결과 카드
+        </h2>
         <p className="success" role="status" aria-live="polite">
           축척 자 훈련을 완료했어요!
         </p>
@@ -183,7 +189,9 @@ export default function ResultCard({
   return (
     <div className="app panel">
       <div className="panel-top">
-        <h2>결과 카드</h2>
+        <h2 ref={headingRef} className="screen-heading" tabIndex={-1}>
+          결과 카드
+        </h2>
         <button type="button" className="btn-secondary" onClick={onHome}>
           처음으로
         </button>
@@ -218,6 +226,13 @@ export default function ResultCard({
             <h3>학습 확인</h3>
             <strong>{score.earned}/{score.total}</strong>
           </div>
+          <p className="score-explanation">
+            {score.reason
+              ? '근거 문장까지 완성했어요.'
+              : accepted
+                ? '경로는 맞았어요. 근거 문장까지 완성하면 4/4예요.'
+                : '경로를 다시 비교한 뒤, 근거 문장도 완성해 보세요.'}
+          </p>
           <ul>
             {scoreLabels.map((key) => (
               <li key={key} className={score[key] ? 'score-ok' : 'score-pending'}>
@@ -254,6 +269,11 @@ export default function ResultCard({
       )}
 
       <div className="step-nav">
+        {!accepted && onRetry && (
+          <button type="button" className="gi-pulse" onClick={onRetry}>
+            경로 다시 비교
+          </button>
+        )}
         {accepted && next && onNextMission && (
           <button type="button" className="gi-pulse" onClick={() => onNextMission(next)}>
             다음 미션: {nextTitle}
@@ -261,7 +281,7 @@ export default function ResultCard({
         )}
         {!accepted && (
           <button type="button" className="btn-secondary" onClick={onHome}>
-            홈에서 다시 도전
+            처음부터 다시
           </button>
         )}
         <button type="button" className="btn-secondary" onClick={copyResult}>
@@ -290,6 +310,7 @@ export function ScaleComparePanel({
   onResult: () => void;
   onHome: () => void;
 }) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
   const segment = mission.segments[0];
   const aM = mapToRealDistanceM(segment.mapLengthCm, mission.scale);
   const altCm =
@@ -305,7 +326,9 @@ export function ScaleComparePanel({
   return (
     <div className="app panel">
       <div className="panel-top">
-        <h2>실제 거리 비교</h2>
+        <h2 ref={headingRef} className="screen-heading" tabIndex={-1}>
+          실제 거리 비교
+        </h2>
         <button type="button" className="btn-secondary" onClick={onHome}>
           처음으로
         </button>

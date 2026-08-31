@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { changelog } from '../../data/changelog';
 import { missions } from '../../data/mapCases';
 import UpdateLogModal from './UpdateLogModal';
+import useFocusOnMount from './useFocusOnMount';
 
 const MISSION_ICONS: Record<string, string> = {
   'mission-0': '📏',
@@ -66,6 +67,7 @@ export default function HomeScreen({
   onStartTraining,
   onResetProgress,
 }: HomeScreenProps) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [showLog, setShowLog] = useState(false);
   const totalMissions = 1 + missions.length;
@@ -74,7 +76,9 @@ export default function HomeScreen({
     <div className="app home-app">
       <header className="hero">
         <p className="badge">가상 지도 · 수업용</p>
-        <h1>별빛 마을 축척 길찾기</h1>
+        <h1 ref={headingRef} className="screen-heading" tabIndex={-1}>
+          별빛 마을 축척 길찾기
+        </h1>
         <VillageArt />
         <p className="hero-lead">
           축척을 확인하고, 지도 거리를 실제 거리로 바꾼 뒤 목적에 맞는 길을

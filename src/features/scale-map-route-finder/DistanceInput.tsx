@@ -1,9 +1,12 @@
+import type { RefObject } from 'react';
+
 type DistanceInputProps = {
   id?: string;
   label: string;
   value: number | '';
   onChange: (value: number) => void;
   'aria-label'?: string;
+  inputRef?: RefObject<HTMLInputElement>;
 };
 
 /** 태블릿 친화: +100 / −100 / 지우기 + 큰 숫자 입력 */
@@ -13,6 +16,7 @@ export default function DistanceInput({
   value,
   onChange,
   'aria-label': ariaLabel,
+  inputRef,
 }: DistanceInputProps) {
   const num = value === '' ? 0 : value;
 
@@ -21,6 +25,7 @@ export default function DistanceInput({
       <label htmlFor={id}>
         {label}
         <input
+          ref={inputRef}
           id={id}
           type="number"
           inputMode="numeric"

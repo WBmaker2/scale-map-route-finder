@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SCALE_100M } from '../../data/feedbackRules';
 import { scaleLessons } from '../../data/scaleLessons';
 import {
@@ -9,6 +9,7 @@ import { stepwiseWrongFeedback } from '../../utils/wrongFeedback';
 import DistanceInput from './DistanceInput';
 import ModelRuler from './ModelRuler';
 import MissionStepProgress from './MissionStepProgress';
+import useFocusOnMount from './useFocusOnMount';
 import type { HintMode } from './SegmentMeasurePanel';
 
 type TrainingScreenProps = {
@@ -17,6 +18,8 @@ type TrainingScreenProps = {
 };
 
 export default function TrainingScreen({ onHome, onComplete }: TrainingScreenProps) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [lessonIndex, setLessonIndex] = useState(0);
   const [lessonAnswers, setLessonAnswers] = useState<Record<string, number>>({});
   const [hintMode, setHintMode] = useState<HintMode>('guide');
@@ -31,6 +34,10 @@ export default function TrainingScreen({ onHome, onComplete }: TrainingScreenPro
   const ok = has && input === lesson.expectedRealM;
   const guide = hintMode === 'guide';
 
+  useEffect(() => {
+    if (lessonIndex > 0) inputRef.current?.focus();
+  }, [lessonIndex]);
+
   return (
     <div className="app panel">
       <div className="panel-top">
@@ -38,7 +45,9 @@ export default function TrainingScreen({ onHome, onComplete }: TrainingScreenPro
           <p className="mission-chip">
             미션 0 · 연습 {lessonIndex + 1}/{scaleLessons.length}
           </p>
-          <h2>축척 자 훈련</h2>
+          <h2 ref={headingRef} className="screen-heading" tabIndex={-1}>
+            축척 자 훈련
+          </h2>
         </div>
         <button type="button" className="btn-secondary" onClick={onHome}>
           처음으로
@@ -66,9 +75,9 @@ export default function TrainingScreen({ onHome, onComplete }: TrainingScreenPro
           <strong>하는 방법</strong>
         </p>
         <ol>
-          <li>모형 자의 칸을 세어 지도 길이(cm)를 확인해요.</li>
-          <li>축척을 곱해 실제 거리(m)를 구해요.</li>
-          <li>아래 칸에 실제 거리(m)를 입력해요.</li>
+          <li>모형 자 칸 수를 세요.</li>
+          <li>칸 수에 {metersPerCm}m를 곱해요.</li>
+          <li>답을 m 단위로 입력해요.</li>
         </ol>
         <p className="scale-chip">{SCALE_100M.label}</p>
       </div>
@@ -86,6 +95,7 @@ export default function TrainingScreen({ onHome, onComplete }: TrainingScreenPro
         <DistanceInput
           id={`lesson-${lesson.id}`}
           label="실제 거리(m)"
+          inputRef={inputRef}
           value={input === '' ? '' : Number(input)}
           onChange={(value) => {
             if (Number.isNaN(value)) {

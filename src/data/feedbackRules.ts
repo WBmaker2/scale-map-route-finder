@@ -18,7 +18,8 @@ export const SCALE_200M: Scale = {
 
 export const feedbackMessages = {
   scaleUnchecked: '지도의 1cm가 실제로 얼마인지 먼저 확인해 보세요.',
-  mapVsReal: '지도에서 잰 길이에 축척의 실제 값을 곱해야 해요.',
+  mapVsReal:
+    '지도 칸 수에 1cm당 실제 거리(m)를 곱해 보세요. 다시 계산해 보세요.',
   missingUnit: '계산 결과가 몇 m인지 몇 km인지 단위를 붙여 보세요.',
   missingSegment: '출발점에서 목적지까지 지나간 모든 구간을 더했나요?',
   shortestVsFastest: '이 미션은 거리와 도착 시간 중 무엇을 먼저 보라고 했나요?',

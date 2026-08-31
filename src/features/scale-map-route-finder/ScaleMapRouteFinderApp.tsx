@@ -209,6 +209,7 @@ export default function ScaleMapRouteFinderApp() {
       answers={answers}
       answersB={answersB}
       onHome={goHome}
+      onRetry={() => setStep('compare')}
       onNextMission={startMission}
       onComplete={(id) => setCompleted(markMissionComplete(id))}
     />

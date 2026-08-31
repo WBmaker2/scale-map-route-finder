@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RouteCase } from '../../types/routeCase';
 import {
   alternateMapLengthCm,
@@ -12,6 +12,7 @@ import DistanceInput from './DistanceInput';
 import MapCanvas from './MapCanvas';
 import ModelRuler from './ModelRuler';
 import MissionStepProgress from './MissionStepProgress';
+import useFocusOnMount from './useFocusOnMount';
 
 export type HintMode = 'guide' | 'challenge';
 
@@ -44,6 +45,8 @@ export default function SegmentMeasurePanel({
   hintMode,
   onHintModeChange,
 }: SegmentMeasurePanelProps) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
+  const inputRef = useRef<HTMLInputElement>(null);
   const scale = useAlternateScale ? mission.alternateScale! : mission.scale;
   const metersPerCm = scaleToMetersPerCm(scale);
   const segIds = measurableSegmentIds(mission);
@@ -83,6 +86,10 @@ export default function SegmentMeasurePanel({
   const guide = hintMode === 'guide';
   const wrongCount = attempts[sid] ?? 0;
 
+  useEffect(() => {
+    if (safeIndex > 0 || useAlternateScale) inputRef.current?.focus();
+  }, [safeIndex, useAlternateScale]);
+
   const handleDistance = (v: number | null) => {
     onAnswerChange(sid, v);
     if (v != null && !Number.isNaN(v) && v !== realM) {
@@ -98,7 +105,9 @@ export default function SegmentMeasurePanel({
             미션 {mission.id.replace('mission-', '')} · 측정 {safeIndex + 1}/
             {segIds.length}
           </p>
-          <h2>{title}</h2>
+          <h2 ref={headingRef} className="screen-heading" tabIndex={-1}>
+            {title}
+          </h2>
         </div>
         <button type="button" className="btn-secondary" onClick={onHome}>
           처음으로
@@ -136,9 +145,9 @@ export default function SegmentMeasurePanel({
               <strong>하는 방법</strong>
             </p>
             <ol>
-              <li>파란 강조 길을 모형 자로 재요.</li>
-              <li>축척을 곱해 실제 거리(m)를 구해요.</li>
-              <li>아래 칸에 입력해요.</li>
+              <li>파란 길의 칸 수를 세요.</li>
+              <li>칸 수에 {metersPerCm}m를 곱해요.</li>
+              <li>답을 m 단위로 입력해요.</li>
             </ol>
             <p className="scale-chip">{scale.label}</p>
             {!guide && (
@@ -168,6 +177,7 @@ export default function SegmentMeasurePanel({
             <DistanceInput
               id={`seg-${sid}`}
               label="실제 거리(m)"
+              inputRef={inputRef}
               value={input === '' || Number.isNaN(Number(input)) ? '' : Number(input)}
               onChange={(v) => handleDistance(Number.isNaN(v) ? null : v)}
               aria-label={`${nodeLabel(seg.from)}에서 ${nodeLabel(seg.to)}, 실제 거리 미터`}

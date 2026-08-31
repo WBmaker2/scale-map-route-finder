@@ -43,7 +43,7 @@ export default function ConstraintChecklist({
         <ul className="constraint-status">
           {routeOk != null && (
             <li className={routeOk ? 'ok' : 'bad'}>
-              {routeOk ? '통과 가능 구간' : '차단·금지 구간 포함'}
+              {routeOk ? '통과 가능한 경로' : '차단·금지 구간 포함'}
             </li>
           )}
           {mission.requiredSafetyTags.length > 0 && safeOk != null && (

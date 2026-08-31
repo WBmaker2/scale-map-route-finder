@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import type { RouteCase } from '../../types/routeCase';
 import {
   findFastestRouteId,
@@ -13,8 +14,14 @@ import {
 import ConstraintChecklist from './ConstraintChecklist';
 import MapCanvas from './MapCanvas';
 import MissionStepProgress from './MissionStepProgress';
+import useFocusOnMount from './useFocusOnMount';
 
 type Persona = 'delivery' | 'child';
+
+const personaTableLabels: Record<Persona, string> = {
+  delivery: '배달원이',
+  child: '어린이가',
+};
 
 type RouteCompareTableProps = {
   mission: RouteCase;
@@ -102,6 +109,7 @@ export default function RouteCompareTable({
   onSubmit,
   onHome,
 }: RouteCompareTableProps) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
   const candidates = mission.routes.filter((route) => !isRouteBlocked(mission, route.id));
 
   const row = (routeId: string) => ({
@@ -112,12 +120,32 @@ export default function RouteCompareTable({
   if (mission.missionType === 'dual-persona') {
     const goal = activePersona;
     const selected = selectedByGoal[goal];
+    const personaLabel = personaTableLabels[goal];
+    const tableId = `route-comparison-${goal}`;
+
+    const handlePersonaKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const nextPersona: Persona =
+        event.key === 'ArrowRight'
+          ? goal === 'delivery'
+            ? 'child'
+            : 'delivery'
+          : goal === 'child'
+            ? 'delivery'
+            : 'child';
+      onPersonaChange(nextPersona);
+      document.getElementById(`persona-tab-${nextPersona}`)?.focus();
+    };
+
     return (
       <div className="app panel">
         <div className="panel-top">
           <div>
             <p className="mission-chip">미션 5 · 경로 비교</p>
-            <h2>경로 비교</h2>
+            <h2 ref={headingRef} className="screen-heading" tabIndex={-1}>
+              경로 비교
+            </h2>
           </div>
           <button type="button" className="btn-secondary" onClick={onHome}>
             처음으로
@@ -134,18 +162,26 @@ export default function RouteCompareTable({
           <button
             type="button"
             role="tab"
+            id="persona-tab-delivery"
             aria-selected={activePersona === 'delivery'}
+            aria-controls="route-comparison-delivery"
+            tabIndex={activePersona === 'delivery' ? 0 : -1}
             className={activePersona === 'delivery' ? 'tab active' : 'tab'}
             onClick={() => onPersonaChange('delivery')}
+            onKeyDown={handlePersonaKeyDown}
           >
             배달원
           </button>
           <button
             type="button"
             role="tab"
+            id="persona-tab-child"
             aria-selected={activePersona === 'child'}
+            aria-controls="route-comparison-child"
+            tabIndex={activePersona === 'child' ? 0 : -1}
             className={activePersona === 'child' ? 'tab active' : 'tab'}
             onClick={() => onPersonaChange('child')}
+            onKeyDown={handlePersonaKeyDown}
           >
             어린이
           </button>
@@ -155,38 +191,46 @@ export default function RouteCompareTable({
             <MapCanvas mission={mission} highlightRouteId={selected} />
           </div>
           <div className="split-controls">
-            <ConstraintChecklist mission={mission} selectedRouteId={selected ?? null} />
-            <table>
-              <caption className="sr-only">{goal}가 고를 경로 비교표</caption>
-              <thead>
-                <tr>
-                  <th>경로</th>
-                  <th>내 거리</th>
-                  <th>예상 시간</th>
-                  <th>조건·목적</th>
-                  <th>선택</th>
-                </tr>
-              </thead>
-              <tbody>
-                {candidates.map((route) => {
-                  const values = row(route.id);
-                  return (
-                    <tr key={route.id} className={selected === route.id ? 'row-selected' : undefined}>
-                      <td data-label="경로">{route.label}</td>
-                      <td data-label="내 거리">{formatDist(values.dist)}</td>
-                      <td data-label="예상 시간">{formatTime(values.time)}</td>
-                      <td data-label="조건·목적">{personaStatus(mission, route.id, goal)}</td>
-                      <td data-label="선택">
-                        <button type="button" onClick={() => onSelectByGoal(goal, route.id)}>
-                          {selected === route.id ? '선택됨' : '선택'}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            <ExcludedRoutes mission={mission} />
+            <div id={tableId} role="tabpanel" aria-labelledby={`persona-tab-${goal}`}>
+              <ConstraintChecklist mission={mission} selectedRouteId={selected ?? null} />
+              <table>
+                <caption className="sr-only">
+                  {personaLabel} 고를 경로 비교표
+                </caption>
+                <thead>
+                  <tr>
+                    <th>경로</th>
+                    <th>내 거리</th>
+                    <th>예상 시간</th>
+                    <th>조건·목적</th>
+                    <th>선택</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {candidates.map((route) => {
+                    const values = row(route.id);
+                    return (
+                      <tr key={route.id} className={selected === route.id ? 'row-selected' : undefined}>
+                        <td data-label="경로">{route.label}</td>
+                        <td data-label="내 거리">{formatDist(values.dist)}</td>
+                        <td data-label="예상 시간">{formatTime(values.time)}</td>
+                        <td data-label="조건·목적">{personaStatus(mission, route.id, goal)}</td>
+                        <td data-label="선택">
+                          <button
+                            type="button"
+                            aria-pressed={selected === route.id}
+                            onClick={() => onSelectByGoal(goal, route.id)}
+                          >
+                            {selected === route.id ? '선택됨' : '선택'}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <ExcludedRoutes mission={mission} />
+            </div>
             <button
               type="button"
               className={selectedByGoal.delivery && selectedByGoal.child ? 'gi-pulse' : undefined}
@@ -206,7 +250,9 @@ export default function RouteCompareTable({
       <div className="panel-top">
         <div>
           <p className="mission-chip">미션 {mission.id.replace('mission-', '')} · 경로 비교</p>
-          <h2>경로 비교</h2>
+        <h2 ref={headingRef} className="screen-heading" tabIndex={-1}>
+          경로 비교
+        </h2>
         </div>
         <button type="button" className="btn-secondary" onClick={onHome}>
           처음으로
@@ -244,7 +290,11 @@ export default function RouteCompareTable({
                       {conditionLabel(mission, route.id)} · {goalLabel(mission, route.id)}
                     </td>
                     <td data-label="선택">
-                      <button type="button" onClick={() => onSelectRoute(route.id)}>
+                      <button
+                        type="button"
+                        aria-pressed={selectedRoute === route.id}
+                        onClick={() => onSelectRoute(route.id)}
+                      >
                         {selectedRoute === route.id ? '선택됨' : '선택'}
                       </button>
                     </td>
