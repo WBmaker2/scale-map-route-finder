@@ -55,7 +55,7 @@
 - [ ] **Step 1: 프로젝트 생성**
 
 ```bash
-cd /Users/kimhongnyeon/Dev/cursor/scale-map-route-finder
+cd ~/Dev/cursor/scale-map-route-finder
 npm create vite@latest . -- --template react-ts
 ```
 
